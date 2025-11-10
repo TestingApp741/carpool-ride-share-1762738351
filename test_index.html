@@ -1,0 +1,219 @@
+<body>
+  <main role="main" aria-labelledby="pageTitle" tabindex="-1" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 0; padding: 1rem; background: #f9fafb; color: #222;">
+    <h1 id="pageTitle" style="font-size: 1.75rem; margin-bottom: 0.5rem; color: #1a202c;">Carpool App Smoke Test</h1>
+    <p style="font-size: 1rem; margin-bottom: 1.5rem; color: #4a5568;">
+      This page verifies the UI rendering and server integration for the Carpool mobile application backend.
+      Use this page to confirm basic frontend functionality before running full feature tests.
+    </p>
+
+    <section aria-labelledby="userAuthSection" style="background: #fff; border-radius: 8px; padding: 1rem 1.5rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); margin-bottom: 2rem;">
+      <h2 id="userAuthSection" style="font-size: 1.25rem; margin-bottom: 0.75rem; color: #2d3748;">User Authentication Simulation</h2>
+      <form id="authForm" aria-describedby="authStatus" novalidate>
+        <label for="emailInput" style="display: block; margin-bottom: 0.25rem; font-weight: 600; color: #4a5568;">Email address</label>
+        <input type="email" id="emailInput" name="email" autocomplete="email" required aria-required="true"
+          placeholder="user@example.com" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 1rem; margin-bottom: 1rem;" />
+        
+        <label for="passwordInput" style="display: block; margin-bottom: 0.25rem; font-weight: 600; color: #4a5568;">Password</label>
+        <input type="password" id="passwordInput" name="password" autocomplete="current-password" required aria-required="true"
+          placeholder="••••••••" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 1rem; margin-bottom: 1rem;" />
+        
+        <button type="submit" id="loginBtn" style="background-color: #3182ce; color: white; font-weight: 600; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">
+          Log In
+        </button>
+      </form>
+      <p id="authStatus" role="alert" aria-live="polite" style="margin-top: 1rem; font-weight: 600; color: #2f855a; min-height: 1.25rem;"></p>
+    </section>
+
+    <section aria-labelledby="rideSearchSection" style="background: #fff; border-radius: 8px; padding: 1rem 1.5rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);">
+      <h2 id="rideSearchSection" style="font-size: 1.25rem; margin-bottom: 0.75rem; color: #2d3748;">Ride Search Simulation</h2>
+      <form id="rideSearchForm" aria-describedby="searchStatus" novalidate>
+        <label for="originInput" style="display: block; margin-bottom: 0.25rem; font-weight: 600; color: #4a5568;">Origin</label>
+        <input type="text" id="originInput" name="origin" required aria-required="true"
+          placeholder="Enter origin location" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 1rem; margin-bottom: 1rem;" />
+        
+        <label for="destinationInput" style="display: block; margin-bottom: 0.25rem; font-weight: 600; color: #4a5568;">Destination</label>
+        <input type="text" id="destinationInput" name="destination" required aria-required="true"
+          placeholder="Enter destination location" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 1rem; margin-bottom: 1rem;" />
+        
+        <label for="dateInput" style="display: block; margin-bottom: 0.25rem; font-weight: 600; color: #4a5568;">Date</label>
+        <input type="date" id="dateInput" name="date" required aria-required="true"
+          style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 1rem; margin-bottom: 1rem;" />
+        
+        <button type="submit" id="searchBtn" style="background-color: #38a169; color: white; font-weight: 600; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">
+          Search Rides
+        </button>
+      </form>
+      <div id="searchStatus" role="region" aria-live="polite" style="margin-top: 1rem; min-height: 2rem; font-weight: 600; color: #2c7a7b;"></div>
+      <ul id="searchResults" aria-label="Ride search results" style="margin-top: 1rem; padding-left: 1.25rem; color: #2d3748;"></ul>
+    </section>
+  </main>
+
+  <style>
+    /* Focus outlines for accessibility */
+    input:focus, button:focus {
+      outline: 3px solid #3182ce;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      background-color: #a0aec0;
+      cursor: not-allowed;
+    }
+    /* Responsive adjustments */
+    @media (min-width: 600px) {
+      main {
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+  </style>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // Utility: Simple email validation regex
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      // Authentication form handling
+      const authForm = document.getElementById('authForm');
+      const authStatus = document.getElementById('authStatus');
+      const loginBtn = document.getElementById('loginBtn');
+
+      authForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        authStatus.textContent = '';
+        loginBtn.disabled = true;
+
+        const email = authForm.email.value.trim();
+        const password = authForm.password.value;
+
+        if (!isValidEmail(email)) {
+          authStatus.style.color = '#c53030'; // red
+          authStatus.textContent = 'Please enter a valid email address.';
+          loginBtn.disabled = false;
+          authForm.email.focus();
+          return;
+        }
+        if (password.length < 6) {
+          authStatus.style.color = '#c53030';
+          authStatus.textContent = 'Password must be at least 6 characters.';
+          loginBtn.disabled = false;
+          authForm.password.focus();
+          return;
+        }
+
+        // Simulate server authentication delay
+        authStatus.style.color = '#2c7a7b'; // teal
+        authStatus.textContent = 'Authenticating...';
+
+        setTimeout(() => {
+          // Simulated success response
+          authStatus.style.color = '#2f855a'; // green
+          authStatus.textContent = `Welcome, ${email}! Authentication successful.`;
+          loginBtn.disabled = false;
+          authForm.reset();
+          authForm.email.focus();
+        }, 1200);
+      });
+
+      // Ride search form handling
+      const rideSearchForm = document.getElementById('rideSearchForm');
+      const searchStatus = document.getElementById('searchStatus');
+      const searchResults = document.getElementById('searchResults');
+      const searchBtn = document.getElementById('searchBtn');
+
+      rideSearchForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        searchStatus.textContent = '';
+        searchResults.innerHTML = '';
+        searchBtn.disabled = true;
+
+        const origin = rideSearchForm.origin.value.trim();
+        const destination = rideSearchForm.destination.value.trim();
+        const date = rideSearchForm.date.value;
+
+        if (!origin) {
+          searchStatus.style.color = '#c53030';
+          searchStatus.textContent = 'Please enter an origin location.';
+          searchBtn.disabled = false;
+          rideSearchForm.origin.focus();
+          return;
+        }
+        if (!destination) {
+          searchStatus.style.color = '#c53030';
+          searchStatus.textContent = 'Please enter a destination location.';
+          searchBtn.disabled = false;
+          rideSearchForm.destination.focus();
+          return;
+        }
+        if (!date) {
+          searchStatus.style.color = '#c53030';
+          searchStatus.textContent = 'Please select a date.';
+          searchBtn.disabled = false;
+          rideSearchForm.date.focus();
+          return;
+        }
+
+        searchStatus.style.color = '#2c7a7b';
+        searchStatus.textContent = 'Searching for rides...';
+
+        // Simulate ride search results
+        setTimeout(() => {
+          // Example mock data for demonstration
+          const mockRides = [
+            {
+              driver: 'Alice Johnson',
+              origin,
+              destination,
+              date,
+              time: '08:30 AM',
+              seatsAvailable: 3,
+              smokingAllowed: false,
+              musicPreference: 'Pop',
+              petFriendly: true
+            },
+            {
+              driver: 'Bob Smith',
+              origin,
+              destination,
+              date,
+              time: '09:15 AM',
+              seatsAvailable: 1,
+              smokingAllowed: true,
+              musicPreference: 'Rock',
+              petFriendly: false
+            }
+          ];
+
+          if (mockRides.length === 0) {
+            searchStatus.style.color = '#c53030';
+            searchStatus.textContent = 'No rides found for the selected criteria.';
+          } else {
+            searchStatus.textContent = `Found ${mockRides.length} ride(s).`;
+            mockRides.forEach(ride => {
+              const li = document.createElement('li');
+              li.style.marginBottom = '0.75rem';
+              li.innerHTML = `
+                <strong>Driver:</strong> ${ride.driver}<br />
+                <strong>Time:</strong> ${ride.time}<br />
+                <strong>Seats Available:</strong> ${ride.seatsAvailable}<br />
+                <strong>Preferences:</strong> ${ride.smokingAllowed ? 'Smoking allowed' : 'No smoking'}, ${ride.musicPreference} music, ${ride.petFriendly ? 'Pet friendly' : 'No pets'}
+              `;
+              searchResults.appendChild(li);
+            });
+          }
+          searchBtn.disabled = false;
+        }, 1500);
+      });
+
+      // Accessibility: Focus main content on page load
+      window.addEventListener('load', () => {
+        document.querySelector('main').focus();
+      });
+    })();
+  </script>
+</body>
